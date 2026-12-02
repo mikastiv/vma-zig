@@ -8,8 +8,6 @@ pub fn build(b: *std.Build) void {
     const vulkan_headers = b.dependency("vulkan_headers", .{}).path("include");
 
     const maybe_registry = b.option(std.Build.LazyPath, "registry", "Path to the Vulkan registry");
-    if (maybe_registry == null) std.log.info("no vk.xml path provided, pulling from https://github.com/KhronosGroup/Vulkan-Headers", .{});
-
     const registry = maybe_registry orelse b.dependency("vulkan_headers", .{}).path("registry/vk.xml");
     const vk_gen = b.dependency("vulkan", .{}).artifact("vulkan-zig-generator");
     const vk_gen_cmd = b.addRunArtifact(vk_gen);
@@ -64,6 +62,9 @@ pub fn build(b: *std.Build) void {
 
     const translate_c_output = b.addInstallFile(translate_c.getOutput(), "vk_mem_alloc.zig");
     b.getInstallStep().dependOn(&translate_c_output.step);
+
+    const install_vma_header = b.addInstallFile(vma_include.path(b, "vk_mem_alloc.h"), "vk_mem_alloc.h");
+    b.getInstallStep().dependOn(&install_vma_header.step);
 
     const tests = b.addTest(.{
         .root_module = vma_zig,

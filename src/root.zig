@@ -7,7 +7,7 @@ const HANDLE = std.os.windows.HANDLE;
 const Instance = vk.InstanceProxy;
 const Device = vk.DeviceProxy;
 
-pub const VMA_VERSION = vk.makeApiVersion(0, 3, 4, 0);
+pub const VMA_VERSION = vk.makeApiVersion(0, 3, 5, 0);
 pub const VMA_VULKAN_VERSION = @import("std").zig.c_translation.promoteIntLiteral(c_int, 1004000, .decimal);
 pub const VMA_DEDICATED_ALLOCATION = @as(c_int, 1);
 pub const VMA_BIND_MEMORY2 = @as(c_int, 1);
@@ -141,7 +141,7 @@ pub const AllocatorCreateFlags = packed struct(Flags) {
     khr_maintenance4: bool = false,
     khr_maintenance5: bool = false,
     khr_external_memory_win32: bool = false,
-    _reserved_10: bool = false,
+    khr_extended_flags: bool = false,
     _reserved_11: bool = false,
     _reserved_12: bool = false,
     _reserved_13: bool = false,
@@ -830,7 +830,7 @@ pub const Allocator = struct {
         var allocation: Allocation = undefined;
         const result = c.vmaAllocateMemoryForBuffer(
             self.handle,
-            @ptrFromInt(@intFromEnum(buffer)),
+            @ptrFromInt(@backingInt(buffer)),
             @ptrCast(p_create_info),
             @ptrCast(&allocation),
             @ptrCast(p_allocation_info),
@@ -848,7 +848,7 @@ pub const Allocator = struct {
         var allocation: Allocation = undefined;
         const result = c.vmaAllocateMemoryForImage(
             self.handle,
-            @ptrFromInt(@intFromEnum(image)),
+            @ptrFromInt(@backingInt(image)),
             @ptrCast(p_create_info),
             @ptrCast(&allocation),
             @ptrCast(p_allocation_info),
@@ -1012,8 +1012,8 @@ pub const Allocator = struct {
             self.handle,
             p_src_host_pointer,
             dst_allocation,
-            @ptrFromInt(@intFromEnum(dst_allocation_local_offset)),
-            @ptrFromInt(@intFromEnum(size)),
+            @ptrFromInt(@backingInt(dst_allocation_local_offset)),
+            @ptrFromInt(@backingInt(size)),
         );
         try vkCheck(result);
     }
@@ -1028,9 +1028,9 @@ pub const Allocator = struct {
         const result = c.vmaCopyAllocationToMemory(
             self.handle,
             src_allocation,
-            @ptrFromInt(@intFromEnum(src_allocation_local_offset)),
+            @ptrFromInt(@backingInt(src_allocation_local_offset)),
             p_dst_host_pointer,
-            @ptrFromInt(@intFromEnum(size)),
+            @ptrFromInt(@backingInt(size)),
         );
         try vkCheck(result);
     }
@@ -1085,7 +1085,7 @@ pub const Allocator = struct {
         const result = c.vmaBindBufferMemory(
             self.handle,
             allocation,
-            @ptrFromInt(@intFromEnum(buffer)),
+            @ptrFromInt(@backingInt(buffer)),
         );
         try vkCheck(result);
     }
@@ -1101,7 +1101,7 @@ pub const Allocator = struct {
             self.handle,
             allocation,
             allocation_local_offset,
-            @ptrFromInt(@intFromEnum(buffer)),
+            @ptrFromInt(@backingInt(buffer)),
             p_next,
         );
         try vkCheck(result);
@@ -1115,7 +1115,7 @@ pub const Allocator = struct {
         const result = c.vmaBindImageMemory(
             self.handle,
             allocation,
-            @ptrFromInt(@intFromEnum(image)),
+            @ptrFromInt(@backingInt(image)),
         );
         try vkCheck(result);
     }
@@ -1131,7 +1131,7 @@ pub const Allocator = struct {
             self.handle,
             allocation,
             allocation_local_offset,
-            @ptrFromInt(@intFromEnum(image)),
+            @ptrFromInt(@backingInt(image)),
             p_next,
         );
         try vkCheck(result);
@@ -1170,7 +1170,7 @@ pub const Allocator = struct {
             self.handle,
             @ptrCast(p_buffer_create_info),
             @ptrCast(p_allocation_create_info),
-            @ptrFromInt(@intFromEnum(min_alignment)),
+            @ptrFromInt(@backingInt(min_alignment)),
             @ptrCast(&buffer),
             @ptrCast(&allocation),
             @ptrCast(p_allocation_info),
@@ -1227,7 +1227,7 @@ pub const Allocator = struct {
         const result = c.vmaCreateAliasingBuffer2(
             self.handle,
             allocation,
-            @ptrFromInt(@intFromEnum(allocation_local_offset)),
+            @ptrFromInt(@backingInt(allocation_local_offset)),
             @ptrCast(p_buffer_create_info),
             @ptrCast(&buffer),
         );
@@ -1236,7 +1236,7 @@ pub const Allocator = struct {
     }
 
     pub fn destroyBuffer(self: Allocator, buffer: vk.Buffer, allocation: Allocation) void {
-        c.vmaDestroyBuffer(self.handle, @ptrFromInt(@intFromEnum(buffer)), allocation);
+        c.vmaDestroyBuffer(self.handle, @ptrFromInt(@backingInt(buffer)), allocation);
     }
 
     pub fn createImage(
@@ -1307,7 +1307,7 @@ pub const Allocator = struct {
         const result = c.vmaCreateAliasingImage2(
             self.handle,
             allocation,
-            @ptrFromInt(@intFromEnum(allocation_local_offset)),
+            @ptrFromInt(@backingInt(allocation_local_offset)),
             @ptrCast(p_image_create_info),
             @ptrCast(&image),
         );
@@ -1316,7 +1316,7 @@ pub const Allocator = struct {
     }
 
     pub fn destroyImage(self: Allocator, image: vk.Image, allocation: Allocation) void {
-        c.vmaDestroyImage(self.handle, @ptrFromInt(@intFromEnum(image)), allocation);
+        c.vmaDestroyImage(self.handle, @ptrFromInt(@backingInt(image)), allocation);
     }
 
     pub fn buildStatsString(self: Allocator, detailed_map: vk.Bool32) ?[*:0]u8 {
@@ -1415,7 +1415,7 @@ pub const VirtualBlock = struct {
 };
 
 fn vkCheck(result: c.VkResult) Error!void {
-    const r: vk.Result = @enumFromInt(result);
+    const r: vk.Result = @fromBackingInt(@intCast(result));
     return switch (r) {
         .success => {},
         .not_ready => error.NotReady,

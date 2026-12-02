@@ -3,44 +3,48 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-
-    zig-flake.url = "github:silversquirl/zig-flake";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    zig-flake.url = "github:mikastiv/zig-flake";
     zig-flake.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
-    {
+    inputs@{
       self,
-      nixpkgs,
-      zig-flake,
+      flake-parts,
+      ...
     }:
-    let
-      forAllSystems =
-        f:
-        builtins.mapAttrs (
-          system: pkgs: f system pkgs zig-flake.packages.${system}.zig_0_16_0
-        ) nixpkgs.legacyPackages;
-    in
-    {
-      devShells = forAllSystems (
-        system: pkgs: zig: {
-          default = pkgs.mkShell {
-            buildInputs = with pkgs; [
-              vulkan-loader
-            ];
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+
+      perSystem =
+        {
+          pkgs,
+          system,
+          inputs',
+          ...
+        }:
+
+        let
+          zig = pkgs.zig_0_17;
+          zigPkgs = inputs'.zig-flake.packages.zig_0_17_1;
+          zls = zigPkgs.zls;
+          runtimeLibs = [ pkgs.vulkan-loader ];
+        in
+        {
+          devShells.default = pkgs.mkShell {
+            buildInputs = runtimeLibs;
             nativeBuildInputs = [
               zig
-              zig.zls
+              zls
+              pkgs.pkg-config
             ];
 
-            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (
-              with pkgs;
-              [
-                vulkan-loader
-              ]
-            );
+            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (runtimeLibs);
           };
-        }
-      );
+        };
     };
 }
