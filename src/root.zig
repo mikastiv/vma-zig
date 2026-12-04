@@ -569,7 +569,7 @@ pub const PoolCreateInfo = extern struct {
 };
 pub const AllocationInfo = extern struct {
     memory_type: u32,
-    device_memory: vk.DeviceMemory = .null_handle,
+    device_memory: vk.DeviceMemory = .null,
     offset: vk.DeviceSize,
     size: vk.DeviceSize,
     p_mapped_data: ?*anyopaque = null,

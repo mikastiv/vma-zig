@@ -1,12 +1,30 @@
 {
   "nodes": {
+    "flake-parts": {
+      "inputs": {
+        "nixpkgs-lib": "nixpkgs-lib"
+      },
+      "locked": {
+        "lastModified": 1796169493,
+        "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1782467914,
-        "narHash": "sha256-pGvFkM8N0xEkIIXDe5YYfbEAvHrk4IxBrjB/x8OomhE=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e73de5be04e0eff4190a1432b946d469c794e7b4",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -16,8 +34,24 @@
         "type": "github"
       }
     },
+    "nixpkgs-lib": {
+      "locked": {
+        "lastModified": 1795928076,
+        "narHash": "sha256-2/n+aJ69nHqhMh3//zNOzohEu5bI29vtIhtXQ6Cns3M=",
+        "owner": "nix-community",
+        "repo": "nixpkgs.lib",
+        "rev": "052e13f3a0d2defdd6ac5024c21fc127d1da09ee",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nixpkgs.lib",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
+        "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs",
         "zig-flake": "zig-flake"
       }
@@ -29,15 +63,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1782582486,
-        "narHash": "sha256-aI0pMCXVZH9fZNS8AxSaKZUxg1zrIgr9BiwdZSbU4+M=",
-        "owner": "silversquirl",
+        "lastModified": 1795999384,
+        "narHash": "sha256-/J840DlixWqHMvgt85FPV9IvWo9P3wbRcCm3z0HB9pw=",
+        "owner": "mikastiv",
         "repo": "zig-flake",
-        "rev": "154c3302bfc65cd585b78d7db337b7b594bf7e08",
+        "rev": "d8da4a0e9d3dbe58ffde8ceef6aa52bc248901a3",
         "type": "github"
       },
       "original": {
-        "owner": "silversquirl",
+        "owner": "mikastiv",
         "repo": "zig-flake",
         "type": "github"
       }
