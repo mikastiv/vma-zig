@@ -551,20 +551,20 @@ pub const AllocationCreateInfo = extern struct {
     usage: MemoryUsage,
     required_flags: vk.MemoryPropertyFlags = .{},
     preferred_flags: vk.MemoryPropertyFlags = .{},
-    memory_type_bits: u32,
+    memory_type_bits: u32 = 0,
     pool: Pool = @ptrCast(c.VK_NULL_HANDLE),
     p_user_data: ?*anyopaque = null,
-    priority: f32,
-    min_alignment: vk.DeviceSize,
+    priority: f32 = 0,
+    min_alignment: vk.DeviceSize = 0,
 };
 pub const PoolCreateInfo = extern struct {
     memory_type_index: u32,
     flags: PoolCreateFlags = .{},
-    block_size: vk.DeviceSize,
-    min_block_count: usize,
-    max_block_count: usize,
-    priority: f32,
-    min_allocation_alignment: vk.DeviceSize,
+    block_size: vk.DeviceSize = 0,
+    min_block_count: usize = 0,
+    max_block_count: usize = 0,
+    priority: f32 = 0,
+    min_allocation_alignment: vk.DeviceSize = 0,
     p_memory_allocate_next: ?*anyopaque = null,
 };
 pub const AllocationInfo = extern struct {
