@@ -888,7 +888,7 @@ pub const Allocator = struct {
     pub fn setAllocationName(
         self: Allocator,
         allocation: Allocation,
-        p_name: [*:0]const u8,
+        p_name: ?[*:0]const u8,
     ) void {
         c.vmaSetAllocationName(self.handle, allocation, p_name);
     }
