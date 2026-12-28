@@ -1170,7 +1170,7 @@ pub const Allocator = struct {
             self.handle,
             @ptrCast(p_buffer_create_info),
             @ptrCast(p_allocation_create_info),
-            @ptrFromInt(@backingInt(min_alignment)),
+            min_alignment,
             @ptrCast(&buffer),
             @ptrCast(&allocation),
             @ptrCast(p_allocation_info),
